@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manager Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Infineon brand palette */
+    --ifx-teal: #0A8276;
+    --ifx-teal-dark: #076B61;
+    --ifx-teal-deep: #054A43;
+    --ifx-teal-bright: #14B8A6;
+    --ifx-teal-soft: #E6F3F1;
+    --ifx-red: #E30613;
+
+    --ifx-ink: #0A0F1A;
+    --ifx-text: #1F2937;
+    --ifx-text-sub: #6B7280;
+    --ifx-border: #E5E7EB;
+    --ifx-bg: #F7F8FA;
+    --ifx-card: #FFFFFF;
+
+    --ifx-alert: #DC2626;
+    --ifx-alert-soft: #FEE2E2;
+
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: transparent;
+    font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--ifx-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .hub {
+    width: 100%;
+    max-width: 1100px;
+    background: var(--ifx-card);
+    border-radius: 20px;
+    border: 1px solid var(--ifx-border);
+    box-shadow: 0 20px 60px rgba(10, 15, 26, 0.08), 0 2px 8px rgba(10, 15, 26, 0.04);
+    overflow: hidden;
+    padding: 16px;
+  }
+
+  /* ============ HEADER ============ */
+  .header {
+    background: linear-gradient(135deg, var(--ifx-teal) 0%, var(--ifx-teal-dark) 65%, var(--ifx-teal-deep) 100%);
+    border-radius: 14px;
+    padding: 22px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: "";
+    position: absolute;
+    top: -60%;
+    right: -10%;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(255,255,255,0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Tiny red arc echoing Infineon logo swoosh */
+  .header::after {
+    content: "";
+    position: absolute;
+    left: 22px;
+    top: 66px;
+    width: 36px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--ifx-red);
+    transform: rotate(-18deg);
+    opacity: 0.9;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 1;
+    position: relative;
+  }
+
+  .header-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    color: #fff;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: 1.2px;
+    line-height: 1.1;
+  }
+
+  .header-subtitle {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 14px;
+    font-weight: 400;
+    margin-top: 3px;
+  }
+
+  .tabs {
+    display: flex;
+    background: rgba(0, 0, 0, 0.18);
+    border-radius: 10px;
+    padding: 4px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tab {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 10px 22px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .tab.active {
+    background: #fff;
+    color: var(--ifx-teal);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  /* ============ METRICS STRIP ============ */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .metric {
+    background: linear-gradient(145deg, var(--ifx-teal) 0%, var(--ifx-teal-dark) 100%);
+    border-radius: 14px;
+    padding: 20px 22px 22px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .metric:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(10, 130, 118, 0.25);
+  }
+
+  .metric::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -30px;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .metric-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    opacity: 0.95;
+    margin-bottom: 14px;
+  }
+
+  .metric-value {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .metric-value .suffix {
+    font-size: 18px;
+    font-weight: 600;
+    opacity: 0.8;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    opacity: 0.92;
+    margin-bottom: 8px;
+  }
+
+  .metric-sub {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.82);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 700;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .trend.warn {
+    background: rgba(255, 200, 100, 0.25);
+  }
+
+  /* ============ CONTENT AREA ============ */
+  .content {
+    padding: 16px 4px 6px;
+  }
+
+  .view {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .view.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Two-column layout within each view */
+  .layout {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 14px;
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ifx-text-sub);
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  /* ============ APPROVAL CARDS ============ */
+  .card {
+    background: var(--ifx-card);
+    border: 1px solid var(--ifx-border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .card:hover {
+    border-color: #D1D5DB;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .avatar.orange { background: linear-gradient(135deg, #FB923C, #EA580C); }
+  .avatar.teal   { background: linear-gradient(135deg, var(--ifx-teal-bright), var(--ifx-teal)); }
+  .avatar.amber  { background: linear-gradient(135deg, #FBBF24, #F59E0B); }
+  .avatar.purple { background: linear-gradient(135deg, #A78BFA, #7C3AED); }
+  .avatar.slate  { background: linear-gradient(135deg, #64748B, #334155); }
+
+  .card-body { flex: 1; min-width: 0; }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .card-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ifx-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+  }
+
+  .pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #F1F3F5;
+    color: #495057;
+    border: 1px solid #E5E7EB;
+    white-space: nowrap;
+  }
+
+  .pill.required {
+    background: var(--ifx-alert-soft);
+    color: var(--ifx-alert);
+    border-color: #FCA5A5;
+  }
+
+  .card-desc {
+    font-size: 13.5px;
+    color: var(--ifx-text-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #9CA3AF;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    background: #F3F4F6;
+    color: var(--ifx-text);
+  }
+
+  .action-btn {
+    display: flex;
+    align-items: stretch;
+    background: linear-gradient(180deg, var(--ifx-teal) 0%, var(--ifx-teal-dark) 100%);
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(10,130,118,0.25);
+    flex-shrink: 0;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(10,130,118,0.35);
+  }
+
+  .action-btn .tool {
+    color: rgba(255,255,255,0.88);
+    font-weight: 500;
+    font-size: 13px;
+    padding: 8px 12px;
+    border-right: 1px solid rgba(255,255,255,0.22);
+    letter-spacing: 0.1px;
+  }
+
+  .action-btn .verb {
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 13px;
+    letter-spacing: 0.1px;
+  }
+
+  /* ============ RIGHT PANEL ============ */
+  .side-card {
+    background: var(--ifx-card);
+    border: 1px solid var(--ifx-border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .side-card.accent::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--ifx-teal);
+  }
+
+  .side-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ifx-ink);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .side-card h3 .accent-icon {
+    color: var(--ifx-teal);
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .side-card p {
+    font-size: 13.5px;
+    color: var(--ifx-text-sub);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1.5px solid var(--ifx-teal);
+    color: var(--ifx-teal);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 7px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .ghost-btn:hover {
+    background: var(--ifx-teal);
+    color: #fff;
+  }
+
+  /* Team-out list */
+  .ooo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--ifx-border);
+    font-size: 13.5px;
+  }
+  .ooo-row:last-child { border-bottom: none; }
+
+  .ooo-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #CBD5E1, #94A3B8);
+    color: #fff;
+    font-weight: 700;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ooo-name { font-weight: 600; color: var(--ifx-ink); }
+  .ooo-meta { color: var(--ifx-text-sub); font-size: 12.5px; margin-left: auto; }
+
+  /* Training progress */
+  .training-card {
+    background: var(--ifx-card);
+    border: 1px solid var(--ifx-border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 10px;
+  }
+
+  .training-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+
+  .training-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ifx-ink);
+  }
+
+  .due-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ifx-alert);
+    background: var(--ifx-alert-soft);
+    border: 1px solid #FCA5A5;
+    padding: 3px 10px;
+    border-radius: 7px;
+    white-space: nowrap;
+  }
+
+  .due-badge.ok {
+    color: var(--ifx-teal-dark);
+    background: var(--ifx-teal-soft);
+    border-color: #99D3CB;
+  }
+
+  .progress-bar {
+    height: 7px;
+    background: #E5E7EB;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--ifx-teal-bright), var(--ifx-teal));
+    border-radius: 20px;
+    transition: width 0.6s ease;
+  }
+
+  .progress-fill.amber {
+    background: linear-gradient(90deg, #FBBF24, #F59E0B);
+  }
+
+  .training-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  .training-count { color: var(--ifx-text-sub); }
+
+  .training-link {
+    font-weight: 700;
+    color: var(--ifx-teal);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+
+  /* ============ STATUS BAR ============ */
+  .status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 4px 6px;
+    border-top: 1px solid var(--ifx-border);
+    margin-top: 10px;
+    font-size: 13.5px;
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ifx-text-sub);
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ifx-teal);
+    box-shadow: 0 0 0 3px rgba(10,130,118,0.22);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(10,130,118,0.22); }
+    50% { box-shadow: 0 0 0 6px rgba(10,130,118,0.05); }
+  }
+
+  .status-online { color: var(--ifx-teal); font-weight: 700; }
+
+  .status-link {
+    color: var(--ifx-ink);
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .status-link:hover { color: var(--ifx-teal); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 900px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .hub { padding: 10px; }
+    .header { padding: 16px; }
+    .header-title { font-size: 16px; }
+    .tab { padding: 8px 14px; font-size: 13px; }
+    .metric-value { font-size: 28px; }
+    .metric { padding: 16px 16px 18px; }
+    .card-name { max-width: 110px; font-size: 14px; }
+    .card-desc { font-size: 12.5px; }
+    .action-btn .tool, .action-btn .verb { padding: 7px 9px; font-size: 12px; }
+    .card { padding: 12px; gap: 10px; }
+    .avatar { width: 38px; height: 38px; }
+    .header::after { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="hub">
+
+  <!-- ============ HEADER ============ -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2"/>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+        </svg>
+      </div>
+      <div>
+        <div class="header-title">MANAGER HUB</div>
+        <div class="header-subtitle">Power Semiconductors BU · Neubiberg</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="approvals">Approvals</button>
+      <button class="tab" data-tab="team">Team</button>
+    </div>
+  </div>
+
+  <!-- ============ METRICS STRIP ============ -->
+  <div class="metrics">
+
+    <!-- TEAM -->
+    <div class="metric">
+      <div class="metric-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div class="metric-value">28<span class="suffix">/ 30</span></div>
+      <div class="metric-label">Team Headcount</div>
+      <div class="metric-sub">
+        <span class="trend">+1 this Q</span>
+        <span>2 open roles</span>
+      </div>
+    </div>
+
+    <!-- APPROVALS -->
+    <div class="metric">
+      <div class="metric-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </div>
+      <div class="metric-value">5</div>
+      <div class="metric-label">Pending Approvals</div>
+      <div class="metric-sub">
+        <span class="trend warn">2 urgent</span>
+        <span>SAP &amp; Ariba</span>
+      </div>
+    </div>
+
+    <!-- TRAINING COMPLIANCE -->
+    <div class="metric">
+      <div class="metric-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="metric-value">92<span class="suffix">%</span></div>
+      <div class="metric-label">Compliance Rate</div>
+      <div class="metric-sub">
+        <span class="trend">↑ 4 pts</span>
+        <span>19/21 mandatory</span>
+      </div>
+    </div>
+
+    <!-- BUDGET -->
+    <div class="metric">
+      <div class="metric-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <div class="metric-value">68<span class="suffix">%</span></div>
+      <div class="metric-label">Budget YTD</div>
+      <div class="metric-sub">
+        <span class="trend">On plan</span>
+        <span>€2.04M / €3.00M</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ CONTENT ============ -->
+  <div class="content">
+
+    <!-- ============ APPROVALS VIEW ============ -->
+    <div class="view active" id="view-approvals">
+      <div class="layout">
+
+        <!-- LEFT: Approvals list -->
+        <div>
+          <div class="panel-title">Pending Approvals · 5</div>
+
+          <!-- PTO Request -->
+          <div class="card">
+            <div class="avatar orange">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <span class="card-name">Klaus Weber</span>
+                <span class="pill">PTO</span>
+              </div>
+              <div class="card-desc">Mon, Nov 24 – Fri, Nov 28 · 5 days</div>
+            </div>
+            <button class="icon-btn" aria-label="Dismiss">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <button class="action-btn">
+              <span class="tool">SuccessFactors</span>
+              <span class="verb">Approve</span>
+            </button>
+          </div>
+
+          <!-- Expense Report -->
+          <div class="card">
+            <div class="avatar teal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 3 2V2l-3 2-3-2-3 2-3-2-3 2-3-2z"/>
+                <line x1="8" y1="10" x2="16" y2="10"/>
+                <line x1="8" y1="14" x2="13" y2="14"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <span class="card-name">Maria Schmidt</span>
+                <span class="pill">Expense</span>
+              </div>
+              <div class="card-desc">Dresden Fab Visit · €1,240.50</div>
+            </div>
+            <button class="icon-btn" aria-label="Inspect">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button class="action-btn">
+              <span class="tool">Concur</span>
+              <span class="verb">Approve</span>
+            </button>
+          </div>
+
+          <!-- Export Control Training -->
+          <div class="card">
+            <div class="avatar slate">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <span class="card-name">Export Control</span>
+                <span class="pill required">Required</span>
+              </div>
+              <div class="card-desc">Assign to Team · 9 pending</div>
+            </div>
+            <button class="icon-btn" aria-label="More info">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </button>
+            <button class="action-btn">
+              <span class="tool">SF Learning</span>
+              <span class="verb">Assign</span>
+            </button>
+          </div>
+
+          <!-- Purchase Order -->
+          <div class="card">
+            <div class="avatar purple">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"/>
+                <circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <span class="card-name">PO #478-2193</span>
+                <span class="pill">Procurement</span>
+              </div>
+              <div class="card-desc">Wafer Probe Station · €48,900</div>
+            </div>
+            <button class="icon-btn" aria-label="Inspect">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button class="action-btn">
+              <span class="tool">Ariba</span>
+              <span class="verb">Review</span>
+            </button>
+          </div>
+
+          <!-- Interview Feedback -->
+          <div class="card">
+            <div class="avatar amber">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+                <path d="M16 11l2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <span class="card-name">Sr. IC Designer</span>
+                <span class="pill">Interview</span>
+              </div>
+              <div class="card-desc">Feedback Pending · J. Müller</div>
+            </div>
+            <button class="icon-btn" aria-label="Inspect">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button class="action-btn">
+              <span class="tool">SF Recruiting</span>
+              <span class="verb">Review</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT: Team pulse -->
+        <div>
+          <div class="panel-title">Team Pulse</div>
+
+          <div class="side-card accent">
+            <h3>
+              <span class="accent-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </span>
+              Out of Office · This Week
+            </h3>
+            <div class="ooo-row">
+              <div class="ooo-avatar">AH</div>
+              <span class="ooo-name">Anna Hofer</span>
+              <span class="ooo-meta">Mon – Wed</span>
+            </div>
+            <div class="ooo-row">
+              <div class="ooo-avatar">TN</div>
+              <span class="ooo-name">Thomas Nguyen</span>
+              <span class="ooo-meta">Thu – Fri</span>
+            </div>
+            <div class="ooo-row">
+              <div class="ooo-avatar">LS</div>
+              <span class="ooo-name">Lena Sørensen</span>
+              <span class="ooo-meta">All week</span>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <h3>
+              <span class="accent-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </span>
+              Open Roles · 2
+            </h3>
+            <p style="margin-bottom: 8px;"><strong style="color:var(--ifx-ink);">Sr. IC Designer</strong> — 8 candidates in pipeline, 3 in final round.</p>
+            <p style="margin-bottom: 12px;"><strong style="color:var(--ifx-ink);">Test Engineer (Villach)</strong> — Req opened 6 days ago.</p>
+            <button class="ghost-btn">
+              Open in SF Recruiting
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============ TEAM VIEW ============ -->
+    <div class="view" id="view-team">
+      <div class="layout">
+
+        <!-- LEFT: Announcement & trainings -->
+        <div>
+          <div class="panel-title">For Your Team</div>
+
+          <div class="side-card accent">
+            <h3>
+              <span class="accent-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 11l18-8v18L3 13v-2z"/>
+                </svg>
+              </span>
+              New Foundry Partnership Briefing
+            </h3>
+            <p>The TSMC Dresden joint venture (ESMC) has reached key milestones. Please align your team on the new Q1 capacity allocation by Friday, and cascade the talking points deck in your next 1:1s.</p>
+            <button class="ghost-btn">
+              View Talking Points
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+
+          <div class="training-card">
+            <div class="training-header">
+              <div class="training-title">Export Control &amp; Trade Compliance</div>
+              <div class="due-badge">Due in 3 Days</div>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill amber" style="width: 67%;"></div>
+            </div>
+            <div class="training-footer">
+              <span class="training-count">8 / 12 Completed</span>
+              <span class="training-link">
+                4 Pending (View)
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="training-card">
+            <div class="training-header">
+              <div class="training-title">Cybersecurity Awareness 2026</div>
+              <div class="due-badge ok">On Track</div>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 92%;"></div>
+            </div>
+            <div class="training-footer">
+              <span class="training-count">11 / 12 Completed</span>
+              <span class="training-link">
+                1 Pending (View)
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Team pulse -->
+        <div>
+          <div class="panel-title">Overview</div>
+
+          <div class="side-card">
+            <h3>
+              <span class="accent-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </span>
+              Goal Progress · Q4
+            </h3>
+            <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--ifx-text-sub); margin-bottom:6px;">
+              <span>Team OKRs on track</span>
+              <span style="color:var(--ifx-ink); font-weight:700;">7 / 9</span>
+            </div>
+            <div class="progress-bar" style="margin-bottom:14px;">
+              <div class="progress-fill" style="width: 78%;"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--ifx-text-sub); margin-bottom:6px;">
+              <span>Mid-year check-ins done</span>
+              <span style="color:var(--ifx-ink); font-weight:700;">24 / 28</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill amber" style="width: 85%;"></div>
+            </div>
+          </div>
+
+          <div class="side-card accent">
+            <h3>
+              <span class="accent-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="6" x2="12" y2="12"/>
+                  <line x1="12" y1="12" x2="16" y2="14"/>
+                </svg>
+              </span>
+              Next 1:1s
+            </h3>
+            <div class="ooo-row">
+              <div class="ooo-avatar">KW</div>
+              <span class="ooo-name">Klaus Weber</span>
+              <span class="ooo-meta">Tue 10:00</span>
+            </div>
+            <div class="ooo-row">
+              <div class="ooo-avatar">MS</div>
+              <span class="ooo-name">Maria Schmidt</span>
+              <span class="ooo-meta">Tue 14:30</span>
+            </div>
+            <div class="ooo-row">
+              <div class="ooo-avatar">JM</div>
+              <span class="ooo-name">Jakob Müller</span>
+              <span class="ooo-meta">Wed 09:00</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============ STATUS BAR ============ -->
+    <div class="status">
+      <div class="status-left">
+        <span class="status-dot"></span>
+        <span>SAP SuccessFactors · Concur · Ariba: <span class="status-online">Online</span></span>
+      </div>
+      <a class="status-link" href="#">
+        All Systems
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const views = document.querySelectorAll('.view');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      views.forEach(v => {
+        v.classList.remove('active');
+        if (v.id === 'view-' + target) v.classList.add('active');
+      });
+    });
+  });
+</script>
+</body>
+</html>
